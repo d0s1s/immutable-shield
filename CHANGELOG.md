@@ -2,6 +2,12 @@
 
 All notable changes to `immutable-shield` are documented in this file.
 
+## v0.9.1 - 2026-12-22
+
+- **Per-SSID Wi-Fi MAC Randomization & LLMNR Disable (network):** Switched `wifi.cloned-mac-address` to `stable-ssid` so each Wi-Fi network receives a distinct persistent MAC, and disabled multicast `LLMNR=false` in `systemd-resolved` to prevent LAN name-spoofing.
+- **IPv6 Privacy Extensions & Gaming Memory Limits (sysctl):** Added `net.ipv6.conf.all.use_tempaddr = 2`, `vm.mmap_min_addr = 65536`, and `vm.max_map_count = 1048576` to the baseline profile (`balanced` and `strict`).
+- **Strict ARP, User-Space Crypto & SSH Session Hardening:** Added `crypto.af_alg_restrict = 2`, `drop_gratuitous_arp = 1`, `arp_ignore = 2`, and `log_martians = 1` to `--profile strict`, plus `MaxStartups` and `ClientAlive*` timeouts to `sshd`.
+
 ## v0.9.0 - 2026-12-19
 - **Rebranded to Immutable Shield (`io.github.d0s1s.ImmutableShield`):** Renamed the project, Flatpak App ID, desktop metadata, and repository to `Immutable Shield` so it reflects its distro-agnostic `/etc` design without using trademarked distro names.
 - **Immutable Release Tarball Asset:** GitHub Releases now publish an explicit `immutable-shield-<version>.tar.gz` payload archive and `.sha256` checksum alongside the standalone `.flatpak` bundle.

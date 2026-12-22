@@ -36,7 +36,7 @@ jobs:
           flatpak-builder --user --force-clean --repo=repo build-dir gui/io.github.d0s1s.ImmutableShield.yml
           flatpak build-bundle repo immutable-shield.flatpak io.github.d0s1s.ImmutableShield
           VER="${GITHUB_REF_NAME#v}"
-          [ -n "$VER" ] || VER="0.9.0"
+          [ -n "$VER" ] || VER="0.9.1"
           git archive --format=tar.gz --prefix="immutable-shield-${VER}/" HEAD > "immutable-shield-${VER}.tar.gz"
           sha256sum "immutable-shield-${VER}.tar.gz" > "immutable-shield-${VER}.tar.gz.sha256"
           sha256sum immutable-shield.flatpak > immutable-shield.flatpak.sha256

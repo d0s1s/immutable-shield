@@ -4,7 +4,7 @@ set -euo pipefail
 # immutable-shield: Modular, reversible /etc-based hardening for immutable Linux desktops (bootc / OSTree)
 # License: MIT
 
-VERSION="0.9.0"
+VERSION="0.9.1"
 PROFILE="balanced"
 DRY_RUN=false
 ACTION="apply"
@@ -107,6 +107,13 @@ kernel.perf_event_paranoid = 3
 kernel.split_lock_mitigate = 1
 # Restrict userfaultfd to CAP_SYS_PTRACE (mitigates kernel heap-spray exploits; kept default in balanced for Wine/Proton)
 vm.unprivileged_userfaultfd = 0
+
+# Restrict user-space crypto API & drop gratuitous ARP frames
+crypto.af_alg_restrict = 2
+net.ipv4.conf.all.drop_gratuitous_arp = 1
+net.ipv4.conf.all.arp_ignore = 2
+net.ipv4.conf.default.arp_ignore = 2
+net.ipv4.conf.all.log_martians = 1
 EOM
 )
     else
@@ -164,6 +171,14 @@ net.ipv4.icmp_ignore_bogus_error_responses = 1
 dev.tty.ldisc_autoload = 0
 # Disable Multipath TCP (unused on desktop/gaming, reduces network attack surface)
 net.mptcp.enabled = 0
+
+# Enable IPv6 privacy extensions (prefer temporary addresses)
+net.ipv6.conf.all.use_tempaddr = 2
+net.ipv6.conf.default.use_tempaddr = 2
+
+# Ensure high virtual memory map limit for modern games (Steam/Proton) & strict mmap min addr
+vm.mmap_min_addr = 65536
+vm.max_map_count = 1048576
 ${strict_block}
 EOM
 )
@@ -226,7 +241,7 @@ apply_network() {
 wifi.scan-rand-mac-address=yes
 
 [connection]
-wifi.cloned-mac-address=stable
+wifi.cloned-mac-address=stable-ssid
 ethernet.cloned-mac-address=preserve
 EOM
 )
@@ -236,6 +251,7 @@ EOM
 # Managed by immutable-shield
 # Enable opportunistic DNS-over-TLS and DNSSEC validation without breaking captive portals
 [Resolve]
+LLMNR=false
 DNSOverTLS=opportunistic
 DNSSEC=allow-downgrade
 EOM
@@ -324,6 +340,9 @@ KbdInteractiveAuthentication no
 PermitEmptyPasswords no
 X11Forwarding no
 MaxAuthTries 3
+MaxStartups 10:30:60
+ClientAliveInterval 300
+ClientAliveCountMax 2
 EOM
 )
 
