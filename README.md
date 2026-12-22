@@ -19,16 +19,16 @@ Inspired by **secureblue**, **nix-mineral**, and **SpiritualMachines/os-hardenin
 ## Profiles
 
 - **`balanced` (Default / Gaming, VMs & Dev Safe):**
-  - **Network Stack (`sysctl`):** Reverse-path filtering (`rp_filter`), SYN cookies, ignore ICMP redirects & source routing, TCP timestamps off.
+  - **Network Stack (`sysctl`):** Reverse-path filtering (`rp_filter`), SYN cookies, ignore ICMP redirects & source routing, IPv6 privacy extensions (`use_tempaddr=2`), and `vm.max_map_count=1048576` for gaming.
   - **Kernel & FS (`sysctl`):** `kptr_restrict=2`, `dmesg_restrict=1`, `kexec_load_disabled=1`, `protected_fifos=2`, `protected_regular=2`, `suid_dumpable=0`.
   - **Firewall (`firewalld`):** Switches from the permissive default zone (`lax`, which leaves ports `1025-65535` open) to `public`, closing `cockpit` and `dhcpv6-client` while preserving the `libvirt` NAT bridge (`virbr0`) intact.
   - **Compatibility:** Preserves `ptrace` for Steam/Proton/debuggers and unprivileged user namespaces for Flatpak and Podman.
 - **`strict` (CIS Level 1-Style Workstation):** *(Automatically skips `yama.ptrace_scope` with an informational log on kernels without Yama LSM active, such as Dakota/OGC)*
-  - Includes everything in `balanced`, plus `yama.ptrace_scope=2` (when Yama LSM is available in the kernel), `unprivileged_bpf_disabled=1`, `bpf_jit_harden=2`, `perf_event_paranoid=3`, `kernel.split_lock_mitigate=1` (restoring bus-lock DoS protection on gaming kernels), and sets the default `firewalld` zone to `drop` (also closing `mdns` and `ssh`, while keeping `libvirt` `virbr0` untouched).
+  - Includes everything in `balanced`, plus `yama.ptrace_scope=2` (when Yama LSM is available in the kernel), `unprivileged_bpf_disabled=1`, `bpf_jit_harden=2`, `perf_event_paranoid=3`, `kernel.split_lock_mitigate=1`, `crypto.af_alg_restrict=2`, strict ARP hardening (`drop_gratuitous_arp=1`, `arp_ignore=2`), `log_martians=1`, and sets the default `firewalld` zone to `drop` (also closing `mdns` and `ssh`, while keeping `libvirt` `virbr0` untouched).
 - **Shared Layers (Both Profiles):**
   - **Coredump Protection (`systemd-coredump`):** Disables saving process crash dumps to disk (`Storage=none`, `ProcessSizeMax=0`) to prevent credential leaks.
   - **Desktop Privacy (`dconf`):** Disables automatic problem reporting, usage statistics, and location services, and enables automatic cleanup of old temp/trash files (14 days).
-  - **Network Privacy:** Wi-Fi MAC randomization (`NetworkManager`) + opportunistic DNS-over-TLS & DNSSEC (`systemd-resolved`).
+  - **Network Privacy:** Per-SSID Wi-Fi MAC randomization (`stable-ssid` in `NetworkManager`) + `LLMNR=false`, opportunistic DNS-over-TLS & DNSSEC (`systemd-resolved`).
   - **Kernel Modules (`modprobe`):** Blacklists legacy/rare filesystems (`cramfs`, `freevxfs`, `jffs2`, `hfs`, `hfsplus`, `udf`) & network protocols (`dccp`, `sctp`, `rds`, `tipc`). Optional `--blacklist-mei` flag.
   - **SSH (`sshd_config.d`):** Disables root login and password authentication (key-only auth) if `sshd` is active.
 
